@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wish Generator</title>
+    <style>
+        /* Importing the new Hindi font */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Baloo+2:wght@700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #e9eef3;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #F6F6DB 0%, #144211 100%);
+            color: #3a3f44;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* === NEW: Heading style updated === */
+        h1 {
+            font-family: 'Baloo 2', sans-serif; /* New stylish Hindi font */
+            font-size: 2.1em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            /* Gradient text effect */
+            background: linear-gradient(90deg, #d94a27, #e52e71, #9a42d9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* === NEW: Animated border for the image === */
+        .image-container {
+            position: relative;
+            padding: 5px; /* Space between border and image */
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            z-index: 1;
+        }
+
+        .image-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            /* The "Firecracker" / "Dharmik" theme gradient */
+            background: conic-gradient(
+                #FFD700, #FF6347, #DA70D6, #8A2BE2, #4169E1, #00BFFF, #ADFF2F, #FFD700
+            );
+            /* The animation */
+            animation: rotate-border 4s linear infinite;
+        }
+        
+        @keyframes rotate-border {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .image-container img {
+            max-width: 100%;
+            display: block;
+            border-radius: 10px; /* Inner radius */
+            position: relative;
+            z-index: 2; /* To keep the image on top of the ::before element */
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid #cdd5e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #f0f4f8;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        button {
+            background-color: #1a73e8;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #155ab6;
+            transform: translateY(-2px);
+        }
+
+        #whatsapp-share-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #25D366;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        #whatsapp-share-btn:hover {
+            background-color: #1EBE57;
+            transform: translateY(-2px);
+        }
+
+        #whatsapp-share-btn svg {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        #finalMessage {
+            font-size: 2.5em;
+            font-weight: 600;
+            margin-top: 20px;
+            color: #ff6347;
+            animation-duration: 1.5s;
+            animation-fill-mode: both;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .animate {
+            animation-name: bounceIn;
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 40%, 60%, 80%, 100% { transition-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000); }
+            0% { opacity: 0; transform: scale3d(.3, .3, .3); }
+            20% { transform: scale3d(1.1, 1.1, 1.1); }
+            40% { transform: scale3d(.9, .9, .9); }
+            60% { opacity: 1; transform: scale3d(1.03, 1.03, 1.03); }
+            80% { transform: scale3d(.97, .97, .97); }
+            100% { opacity: 1; transform: scale3d(1, 1, 1); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div class="container">
+        <div id="generatorView">
+            <!-- === HEADING TEXT UPDATED HERE === -->
+            <h1>आज कुछ भी Wish मांग लो पूरा होगा ।</h1>
+            
+            <!-- === IMAGE WRAPPED IN THE NEW CONTAINER === -->
+            <div class="image-container">
+                <img src="InShot_20250826_134419090.jpg" alt="Special Image">
+            </div>
+<script type="text/javascript">
+	atOptions = {
+		'key' : 'ae2ea0b2c0cf20b1c9b2b6bcdd26490d',
+		'format' : 'iframe',
+		'height' : 50,
+		'width' : 320,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/ae2ea0b2c0cf20b1c9b2b6bcdd26490d/invoke.js"></script>
+            <div class="input-group">
+                <label for="senderName">अपना नाम लिखें आगे Send करे </label><br><br>
+                <input type="text" id="senderName" placeholder="जैसे: राहुल">
+            </div>
+            <button onclick="generateLink()">लिंक बनाएँ</button>
+            <div id="generatedLinkContainer" class="hidden">
+                 <a href="#" id="whatsapp-share-btn" target="_blank">
+                    <svg viewBox="0 0 89 89">
+                        <path fill="#fff" d="M63.5,59.3c-0.2-0.2-0.5-0.3-0.8-0.5c-0.3-0.1-1.8-0.9-2-1c-0.3-0.1-0.5-0.1-0.7,0.1c-0.2,0.2-0.8,0.9-1,1.1 c-0.2,0.2-0.3,0.2-0.6,0.1c-0.3-0.1-1.2-0.4-2.3-1.4c-0.8-0.8-1.4-1.7-1.5-2c-0.1-0.3,0-0.5,0.1-0.6c0.1-0.1,0.2-0.3,0.4-0.4 c0.1-0.1,0.2-0.2,0.2-0.4c0.1-0.1,0-0.3,0-0.4c-0.1-0.1-0.7-1.7-1-2.3c-0.3-0.6-0.5-0.5-0.7-0.5c-0.2,0-0.4,0-0.6,0 c-0.2,0-0.5,0.1-0.8,0.3c-0.3,0.3-1,1-1,2.5c0,1.5,1,2.9,1.2,3.1c0.2,0.2,2,3.2,5,4.5c0.7,0.3,1.3,0.5,1.7,0.7 c0.7,0.2,1.4,0.2,1.9,0.1c0.6-0.1,1.8-0.8,2.1-1.5c0.3-0.7,0.3-1.3,0.2-1.5C64.1,59.6,63.8,59.5,63.5,59.3z M44.4,14.3 c-16.5,0-29.9,13.4-29.9,29.9c0,5.3,1.4,10.4,4,14.9L14.3,64l5.1-4.1c4.3,2.5,9.3,3.8,14.5,3.8h0.1c16.5,0,29.9-13.4,29.9-29.9 S60.9,14.3,44.4,14.3z M71.1,58.3c-2.3,4.3-5.8,7.8-10.1,10.1c-4.3,2.3-9.2,3.5-14.3,3.5h-0.1c-5.4,0-10.7-1.4-15.3-4.1l-11.5,9.2 l9.4-11.3c-2.9-4.7-4.5-10.2-4.5-15.9c0-14.6,11.9-26.5,26.5-26.5c7.2,0,13.8,2.8,18.7,7.8c4.9,4.9,7.8,11.5,7.8,18.7 C74.6,49.1,73.4,54,71.1,58.3z"></path>
+                    </svg>
+                    <span>Share on WhatsApp</span>
+                 </a>
+            </div>
+        </div>
+
+        <div id="receiverView" class="hidden">
+            <h1><span id="fromName"></span> ने आपके लिए कुछ भेजा है!</h1>
+            <div class="input-group">
+                 <label for="receiverName">अपना नाम लिखें:</label><br><br>
+                <input type="text" id="receiverName" placeholder="आपका नाम">
+            </div>
+            <button onclick="showMessage()">देखने के लिए क्लिक करें</button>
+            <div id="finalMessageContainer" class="hidden">
+                <p id="finalMessage"></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Script is the same as before, no changes needed here
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        function Particle(x, y, color, velocity) {
+            this.x = x; this.y = y; this.color = color; this.velocity = velocity; this.alpha = 1;
+            this.update = function() {
+                this.x += this.velocity.x; this.y += this.velocity.y; this.velocity.y += 0.02; this.alpha -= 0.015;
+            };
+            this.draw = function() {
+                ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI * 2, false); ctx.fillStyle = this.color; ctx.fill();
+            };
+        }
+
+        function createFirework(x, y) {
+            const particleCount = 120;
+            const angleIncrement = (Math.PI * 2) / particleCount;
+            const power = 3 + Math.random() * 4;
+            const hue = Math.random() * 360;
+            for (let i = 0; i < particleCount; i++) {
+                const velocity = { x: Math.cos(angleIncrement * i) * Math.random() * power, y: Math.sin(angleIncrement * i) * Math.random() * power };
+                particles.push(new Particle(x, y, `hsl(${hue}, 100%, 50%)`, velocity));
+            }
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((particle, index) => {
+                if (particle.alpha <= 0) particles.splice(index, 1);
+                else { particle.update(); particle.draw(); }
+            });
+        }
+        
+        let fireworkInterval;
+        function startFireworks() {
+             fireworkInterval = setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height / 2;
+                createFirework(x, y);
+            }, 500);
+        }
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const senderName = urlParams.get('by');
+            if (senderName) {
+                document.getElementById('generatorView').classList.add('hidden');
+                document.getElementById('receiverView').classList.remove('hidden');
+                document.getElementById('fromName').textContent = decodeURIComponent(senderName);
+            } else {
+                document.getElementById('generatorView').classList.remove('hidden');
+                document.getElementById('receiverView').classList.add('hidden');
+            }
+            animate();
+        };
+
+        function generateLink() {
+            const nameInput = document.getElementById('senderName');
+            const senderName = nameInput.value.trim();
+            if (senderName === "") { alert("कृपया अपना नाम लिखें!"); return; }
+            const baseUrl = window.location.href.split('?')[0];
+            const generatedUrl = `${baseUrl}?by=${encodeURIComponent(senderName)}`;
+            const message = `Hey! ❤️ ${senderName} ने आपके लिए कुछ भेजा है, देखने के लिए लिंक पर क्लिक करें: `;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message + generatedUrl)}`;
+            const linkContainer = document.getElementById('generatedLinkContainer');
+            const whatsappBtn = document.getElementById('whatsapp-share-btn');
+            whatsappBtn.href = whatsappUrl;
+            linkContainer.classList.remove('hidden');
+        }
+
+        function showMessage() {
+            const receiverNameInput = document.getElementById('receiverName');
+            if (receiverNameInput.value.trim() === "") { alert("कृपया अपना नाम लिखें!"); return; }
+            const urlParams = new URLSearchParams(window.location.search);
+            const senderName = decodeURIComponent(urlParams.get('by'));
+            const mainContainer = document.querySelector('.container');
+            const messageContainer = document.getElementById('finalMessageContainer');
+            const finalMessage = document.getElementById('finalMessage');
+            finalMessage.innerHTML = `Smile Please😅<br><small>- ${senderName}</small>`;
+            mainContainer.style.transition = 'opacity 0.5s ease';
+            mainContainer.style.opacity = '0';
+            document.getElementById('fireworks-canvas').style.background = '#111';
+            setTimeout(() => {
+                mainContainer.style.display = 'none';
+                document.body.appendChild(messageContainer);
+                messageContainer.classList.remove('hidden');
+                messageContainer.style.position = 'absolute';
+                messageContainer.style.zIndex = '10';
+                messageContainer.style.color = 'white';
+                finalMessage.style.color = '#fff';
+                finalMessage.classList.add('animate');
+                startFireworks();
+            }, 500);
+        }
+    </script>
+</html>
